@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tajemství Bechyně</title>
+<style>
+:root{
+  --bg:#0f172a;
+  --card:#111827;
+  --card2:#1f2937;
+  --primary:#22c55e;
+  --primary2:#16a34a;
+  --accent:#3b82f6;
+  --danger:#ef4444;
+  --text:#f8fafc;
+  --muted:#94a3b8;
+  --border:rgba(255,255,255,.08);
+}
+
+*{
+  box-sizing:border-box;
+  -webkit-tap-highlight-color:transparent;
+}
+
+body{
+  margin:0;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  background:linear-gradient(180deg,#020617,#0f172a);
+  color:var(--text);
+  min-height:100vh;
+}
+
+.container{
+  max-width:760px;
+  margin:auto;
+  padding:18px;
+}
+
+.header{
+  text-align:center;
+  margin-bottom:18px;
+}
+
+.header h1{
+  margin:10px 0 6px;
+  font-size:2rem;
+}
+
+.header p{
+  color:var(--muted);
+  margin:0;
+}
+
+.card{
+  background:rgba(17,24,39,.95);
+  border:1px solid var(--border);
+  border-radius:22px;
+  padding:18px;
+  margin-bottom:16px;
+  backdrop-filter:blur(12px);
+  box-shadow:0 10px 30px rgba(0,0,0,.35);
+}
+
+.progress{
+  height:12px;
+  background:#0b1220;
+  border-radius:999px;
+  overflow:hidden;
+  margin-top:12px;
+}
+
+.progress-bar{
+  height:100%;
+  width:0%;
+  background:linear-gradient(90deg,var(--primary),#4ade80);
+  transition:.4s;
+}
+
+.stage{
+  font-size:1.2rem;
+  font-weight:700;
+  margin-bottom:6px;
+}
+
+.coords{
+  color:var(--muted);
+  font-size:.92rem;
+}
+
+.btn{
+  width:100%;
+  border:none;
+  border-radius:16px;
+  padding:14px 16px;
+  font-size:1rem;
+  font-weight:700;
+  cursor:pointer;
+  margin-top:10px;
+  transition:.2s;
+}
+
+.btn:active{
+  transform:scale(.98);
+}
+
+.btn-primary{
+  background:linear-gradient(135deg,var(--primary),var(--primary2));
+  color:white;
+}
+
+.btn-blue{
+  background:linear-gradient(135deg,#3b82f6,#2563eb);
+  color:white;
+}
+
+.btn-secondary{
+  background:#334155;
+  color:white;
+}
+
+.btn-danger{
+  background:linear-gradient(135deg,#ef4444,#dc2626);
+  color:white;
+}
+
+.question{
+  margin-top:16px;
+}
+
+.answers{
+  display:grid;
+  gap:10px;
+  margin-top:14px;
+}
+
+.answer{
+  padding:14px;
+  border-radius:14px;
+  border:1px solid var(--border);
+  background:#111827;
+  cursor:pointer;
+  text-align:left;
+  color:white;
+  font-size:1rem;
+}
+
+.answer:hover{
+  background:#1f2937;
+}
+
+.success{
+  background:rgba(34,197,94,.15);
+  border:1px solid rgba(34,197,94,.4);
+  padding:14px;
+  border-radius:14px;
+  margin-top:14px;
+}
+
+.error{
+  background:rgba(239,68,68,.15);
+  border:1px solid rgba(239,68,68,.4);
+  padding:14px;
+  border-radius:14px;
+  margin-top:14px;
+}
+
+.info{
+  background:rgba(59,130,246,.12);
+  border:1px solid rgba(59,130,246,.3);
+  padding:14px;
+  border-radius:14px;
+  margin-top:14px;
+}
+
+.badge{
+  display:inline-block;
+  padding:6px 10px;
+  border-radius:999px;
+  background:#1e293b;
+  color:#cbd5e1;
+  font-size:.85rem;
+}
+
+.center{
+  text-align:center;
+}
+
+.hidden{
+  display:none;
+}
+
+.footer{
+  margin-top:18px;
+}
+
+.final{
+  text-align:center;
+}
+
+.final h2{
+  color:#4ade80;
+}
+
+small{
+  color:var(--muted);
+}
+
+@media (max-width:600px){
+  .header h1{
+    font-size:1.7rem;
+  }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <div class="header">
+    <h1>Tajemství Bechyně</h1>
+    <p>Terénní poznávací hra</p>
+  </div>
+
+  <div class="card">
+    <div class="badge" id="progressText">Stanoviště 1 z 11</div>
+
+    <div class="progress">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <div class="footer">
+      <button class="btn btn-danger" id="restartBtn">Restart hry</button>
+    </div>
+  </div>
+
+  <div id="app"></div>
+
+</div>
+
+<script>
+const STORAGE_KEY = "bechyne_tajemstvi_progress";
+
+const points = [
+{
+name:"Náměstí T. G. Masaryka",
+gps:false,
+question:"Který český král nechal ve 13. století vybudovat kamenný hrad v Bechyni?",
+answers:[
+"Jan Lucemburský",
+"Václav II.",
+"Přemysl Otakar II.",
+"Karel IV."
+],
+correct:2,
+fact:"Přemysl Otakar II. patřil mezi nejvýznamnější české panovníky. Zakládal královská města a budoval strategické hrady. Bechyně byla díky poloze nad Lužnicí významným opěrným bodem.",
+hint:"Vydej se za stavbou, která po staletí hledí na stejné náměstí a nese jméno jednoho z apoštolů."
+},
+
+{
+name:"Kostel sv. Matěje",
+lat:49.2952959,
+lon:14.4679378,
+radius:40,
+question:"Který stavební sloh je základem původní podoby kostela?",
+answers:["Renesance","Baroko","Gotika","Secese"],
+correct:2,
+fact:"Gotické kostely byly stavěny s důrazem na výšku a světlo. Přestože byl kostel během staletí upravován, jeho středověký původ je stále patrný.",
+hint:"Hledej místo připomínající historii židovské komunity."
+},
+
+{
+name:"Synagoga",
+lat:49.2965032,
+lon:14.4691899,
+radius:40,
+question:"Jaký byl hlavní účel synagogy?",
+answers:["Radnice","Škola","Modlitebna židovské obce","Soud"],
+correct:2,
+fact:"Židovské komunity byly po staletí součástí života mnoha českých měst a významně přispívaly k obchodu i kultuře.",
+hint:"Najdi muže, který přivedl do kraje sílu elektřiny."
+},
+
+{
+name:"Pomník Františka Křižíka",
+lat:49.2978156,
+lon:14.4703425,
+radius:40,
+question:"Čím byla trať Tábor–Bechyně výjimečná?",
+answers:[
+"Nejdelší v monarchii",
+"První elektrifikovaná železnice v Rakousku-Uhersku",
+"Vedla tunelem",
+"Byla vojenská"
+],
+correct:1,
+fact:"Křižíkova trať otevřená roku 1903 patřila mezi technologické zázraky své doby.",
+hint:"Vydej se tam, kam lidé jezdí za zdravím."
+},
+
+{
+name:"Lázně",
+lat:49.2975898,
+lon:14.4769923,
+radius:40,
+question:"Na léčbu čeho se lázně zaměřují především?",
+answers:[
+"Dýchací soustava",
+"Zrak",
+"Pohybový aparát",
+"Kůže"
+],
+correct:2,
+fact:"Bechyňské lázně využívají především slatinu a jsou známé léčbou pohybového aparátu.",
+hint:"Najdi místo s jedním z nejkrásnějších výhledů na most Duha."
+},
+
+{
+name:"Náprstkova vyhlídka",
+lat:49.2954385,
+lon:14.4799843,
+radius:60,
+question:"Proč se mostu říká Duha?",
+answers:["Barva","Oblouk","Pověst","Projektant"],
+correct:1,
+fact:"Most Duha byl po dokončení jedním z největších železobetonových oblouků v Československu.",
+hint:"Pokračuj k další vyhlídce nad řekou."
+},
+
+{
+name:"Pasovského vyhlídka",
+lat:49.2944498,
+lon:14.4733496,
+radius:60,
+question:"S jakým rodem je Bechyně nejvíce spojena?",
+answers:[
+"Lobkovicové",
+"Schwarzenbergové",
+"Rožmberkové",
+"Lichtenštejnové"
+],
+correct:2,
+fact:"Rožmberkové patřili mezi nejvýznamnější šlechtické rody českých zemí.",
+hint:"Pokračuj k sídlu pánů Bechyně."
+},
+
+{
+name:"Zámek Bechyně",
+lat:49.2919924,
+lon:14.4681250,
+radius:40,
+question:"Kdo je nejznámějším rožmberským vlastníkem Bechyně?",
+answers:[
+"Vilém z Pernštejna",
+"Petr Vok z Rožmberka",
+"Jan Žižka",
+"Karel IV."
+],
+correct:1,
+fact:"Petr Vok patří mezi nejvýznamnější osobnosti spojené s Bechyní.",
+hint:"Vydej se k vyhlídce nad údolím Lužnice."
+},
+
+{
+name:"Vyhlídka",
+lat:49.2877004,
+lon:14.4715476,
+radius:60,
+question:"Co nejvíce formovalo údolí Lužnice?",
+answers:[
+"Sopky",
+"Zemětřesení",
+"Eroze řeky",
+"Těžba"
+],
+correct:2,
+fact:"Lužnice vytvořila své údolí dlouhodobou erozí během tisíců let.",
+hint:"Přejdi k lávce u Židovy strouhy."
+},
+
+{
+name:"Lávka u Židovy strouhy",
+lat:49.2788401,
+lon:14.4598907,
+radius:50,
+question:"Hlavní výhoda lávky oproti brodu?",
+answers:[
+"Levnější",
+"Hlubší voda",
+"Bezpečný přechod",
+"Rybolov"
+],
+correct:2,
+fact:"Mosty a lávky zásadně ovlivňovaly obchod i každodenní život lidí.",
+hint:"Najdi starý kamenný most."
+},
+
+{
+name:"Kamenný most (finále)",
+lat:49.2754769,
+lon:14.4653624,
+radius:50,
+question:"Proč byly kamenné mosty po staletí ceněny?",
+answers:[
+"Levné",
+"Přenosné",
+"Odolné a trvanlivé",
+"Bez údržby"
+],
+correct:2,
+fact:"Kamenné mosty představovaly vrchol stavebního umění své doby."
+}
+];
+
+let state = loadState();
+
+function loadState(){
+  try{
+    return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {
+      current:0,
+      started:false
+    };
+  }catch(e){
+    return {current:0,started:false};
+  }
+}
+
+function saveState(){
+  localStorage.setItem(STORAGE_KEY,JSON.stringify(state));
+}
+
+function restartGame(){
+  if(confirm("Opravdu restartovat celou hru?")){
+    state={current:0,started:false};
+    saveState();
+    render();
+  }
+}
+
+document.getElementById("restartBtn").addEventListener("click",restartGame);
+
+function updateProgress(){
+  const progress=Math.min((state.current/points.length)*100,100);
+  document.getElementById("progressBar").style.width=progress+"%";
+
+  const shown=Math.min(state.current+1,points.length);
+  document.getElementById("progressText").textContent=
+  state.current>=points.length
+  ? "Dokončeno"
+  : `Stanoviště ${shown} z ${points.length}`;
+}
+
+function mapUrl(lat,lon){
+  return `https://mapy.cz/zakladni?x=${lon}&y=${lat}&z=17`;
+}
+
+function distanceMeters(lat1,lon1,lat2,lon2){
+  const R=6371000;
+  const dLat=(lat2-lat1)*Math.PI/180;
+  const dLon=(lon2-lon1)*Math.PI/180;
+  const a=
+  Math.sin(dLat/2)**2+
+  Math.cos(lat1*Math.PI/180)*
+  Math.cos(lat2*Math.PI/180)*
+  Math.sin(dLon/2)**2;
+  return R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
+}
+
+function render(){
+
+  updateProgress();
+
+  const app=document.getElementById("app");
+
+  if(state.current>=points.length){
+    app.innerHTML=`
+      <div class="card final">
+        <h2>🎉 Gratulujeme</h2>
+        <p>Úspěšně jste dokončili hru Tajemství Bechyně.</p>
+        <p>
+        Bechyně je jedinečná kombinací historie,
+        přírody, lázeňství, technických památek
+        a kulturního dědictví.
+        </p>
+      </div>
+    `;
+    return;
+  }
+
+  const point=points[state.current];
+
+  if(!state.started){
+    app.innerHTML=`
+      <div class="card center">
+        <h2>Tajemství Bechyně</h2>
+        <p>Vydejte se po stopách historie, přírody a technických zajímavostí města.</p>
+        <button class="btn btn-primary" id="startBtn">Spustit hru</button>
+      </div>
+    `;
+
+    document.getElementById("startBtn").onclick=()=>{
+      state.started=true;
+      saveState();
+      render();
+    };
+    return;
+  }
+
+  let html=`
+    <div class="card">
+      <div class="stage">${point.name}</div>
+  `;
+
+  if(point.gps){
+
+    html+=`
+      <p>Nejprve ověřte svou polohu.</p>
+
+      <button class="btn btn-primary" id="gpsBtn">
+        Ověřit GPS polohu
+      </button>
+
+      <button class="btn btn-secondary" id="gpsFailBtn">
+        GPS se nedaří určit polohu
+      </button>
+
+      <div id="gpsResult"></div>
+    `;
+  }else{
+    html+=renderQuestion(point);
+  }
+
+  html+=`</div>`;
+  app.innerHTML=html;
+
+  if(point.gps){
+
+    document.getElementById("gpsBtn").onclick=()=>{
+
+      const result=document.getElementById("gpsResult");
+
+      if(!navigator.geolocation){
+        result.innerHTML=`
+          <div class="error">
+            Geolokace není podporována.
+          </div>
+        `;
+        return;
+      }
+
+      result.innerHTML=`<div class="info">Zjišťuji polohu…</div>`;
+
+      navigator.geolocation.getCurrentPosition(
+        pos=>{
+
+          const d=distanceMeters(
+            pos.coords.latitude,
+            pos.coords.longitude,
+            point.lat,
+            point.lon
+          );
+
+          if(d<=point.radius){
+
+            result.innerHTML=`
+              <div class="success">
+                Poloha ověřena (${Math.round(d)} m).
+              </div>
+              ${renderQuestion(point)}
+            `;
+
+            bindAnswers(point);
+
+          }else{
+
+            result.innerHTML=`
+              <div class="error">
+                Jste přibližně ${Math.round(d)} m od cíle.
+                Přesuňte se blíže.
+              </div>
+            `;
+          }
+        },
+        ()=>{
+          result.innerHTML=`
+            <div class="error">
+              Polohu se nepodařilo získat.
+            </div>
+          `;
+        },
+        {
+          enableHighAccuracy:true,
+          timeout:15000,
+          maximumAge:0
+        }
+      );
+    };
+
+    document.getElementById("gpsFailBtn").onclick=()=>{
+      if(confirm("GPS se nedaří určit. Odemknout otázku ručně?")){
+        const result=document.getElementById("gpsResult");
+
+        result.innerHTML=`
+          <div class="info">
+            Otázka byla odemčena ručně.
+          </div>
+          ${renderQuestion(point)}
+        `;
+
+        bindAnswers(point);
+      }
+    };
+
+  }else{
+    bindAnswers(point);
+  }
+}
+
+function renderQuestion(point){
+
+  let html=`
+    <div class="question">
+      <h3>${point.question}</h3>
+      <div class="answers">
+  `;
+
+  point.answers.forEach((a,i)=>{
+    html+=`
+      <button class="answer" data-index="${i}">
+        ${String.fromCharCode(65+i)}) ${a}
+      </button>
+    `;
+  });
+
+  html+=`
+      </div>
+      <div id="answerResult"></div>
+    </div>
+  `;
+
+  return html;
+}
+
+function bindAnswers(point){
+
+  document.querySelectorAll(".answer").forEach(btn=>{
+
+    btn.onclick=()=>{
+
+      const index=parseInt(btn.dataset.index,10);
+      const result=document.getElementById("answerResult");
+
+      if(index===point.correct){
+
+        let html=`
+          <div class="success">
+            <strong>Správně!</strong>
+          </div>
+
+          <div class="info">
+            <strong>Zajímavost:</strong><br>
+            ${point.fact}
+          </div>
+        `;
+
+        if(state.current < points.length-1){
+
+          const next=points[state.current+1];
+
+          html+=`
+            <div class="success">
+              <strong>Nápověda k dalšímu místu:</strong><br>
+              ${point.hint}
+            </div>
+
+            <div class="info">
+              <strong>GPS dalšího bodu:</strong><br>
+              ${next.lat}<br>${next.lon}
+            </div>
+
+            <a href="${mapUrl(next.lat,next.lon)}" target="_blank">
+              <button class="btn btn-blue">
+                Otevřít další bod v Mapy.com
+              </button>
+            </a>
+
+            <button class="btn btn-primary" id="nextBtn">
+              Pokračovat
+            </button>
+          `;
+        }else{
+
+          html+=`
+            <button class="btn btn-primary" id="finishBtn">
+              Dokončit hru
+            </button>
+          `;
+        }
+
+        result.innerHTML=html;
+
+        if(document.getElementById("nextBtn")){
+          document.getElementById("nextBtn").onclick=()=>{
+            state.current++;
+            saveState();
+            render();
+            window.scrollTo(0,0);
+          };
+        }
+
+        if(document.getElementById("finishBtn")){
+          document.getElementById("finishBtn").onclick=()=>{
+            state.current++;
+            saveState();
+            render();
+          };
+        }
+
+      }else{
+
+        result.innerHTML=`
+          <div class="error">
+            Nesprávná odpověď. Zkuste to znovu.
+          </div>
+        `;
+      }
+    };
+  });
+}
+
+render();
+</script>
+
+</body>
+</html>
